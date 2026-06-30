@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="416.16pt" height="154.235719pt" viewBox="0 0 416.16 154.235719" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-06-17T11:23:15.204332</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 154.235719 
+L 416.16 154.235719 
+L 416.16 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="text_1">
+    <g id="patch_2">
+     <path d="M 18.448027 82.131077 
+L 60.233573 82.131077 
+Q 60.833573 82.131077 60.833573 81.531077 
+L 60.833573 61.32303 
+Q 60.833573 60.72303 60.233573 60.72303 
+L 18.448027 60.72303 
+Q 17.848027 60.72303 17.848027 61.32303 
+L 17.848027 81.531077 
+Q 17.848027 82.131077 18.448027 82.131077 
+z
+" style="fill: #e0f0f0; stroke: #272727; stroke-width: 0.75; stroke-linejoin: miter"/>
+    </g>
+    <text style="fill: #272727; font: 7.5px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif" transform="translate(20.998027 69.420686)">PCB graph</text>
+    <!-- $G_x$ -->
+    <g style="fill: #272727" transform="translate(34.7658 77.490452)">
+     <text>
+      <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="0" y="-0.0625">G</tspan>
+      <tspan style="font: oblique 5.25px 'DejaVu Sans'" x="5.811768" y="1.25">x</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_2">
+    <g id="patch_3">
+     <path d="M 91.711355 82.131428 
+L 147.674245 82.131428 
+Q 148.274245 82.131428 148.274245 81.531428 
+L 148.274245 61.410569 
+Q 148.274245 60.810569 147.674245 60.810569 
+L 91.711355 60.810569 
+Q 91.111355 60.810569 91.111355 61.410569 
+L 91.111355 81.531428 
+Q 91.111355 82.131428 91.711355 82.131428 
+z
+" style="fill: #77d7d1; stroke: #272727; stroke-width: 0.75; stroke-linejoin: miter"/>
+    </g>
+    <text style="fill: #272727; font: 7.5px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif" transform="translate(94.261355 69.328928)">Representation</text>
+    <!-- $z_x=\Phi_\theta(G_x)$ -->
+    <g style="fill: #272727" transform="translate(99.2553 77.490803)">
+     <text>
+      <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="0 28.805688" y="-0.921875">zG</tspan>
+      <tspan style="font: oblique 5.25px 'DejaVu Sans'" x="3.936768 22.448877 34.617456" y="0.390625">xθx</tspan>
+      <tspan style="font: 7.5px 'DejaVu Sans'" x="8.723633 16.468994 25.879663 37.94314" y="-0.921875">=Φ()</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_3">
+    <g id="patch_4">
+     <path d="M 175.511836 82.175374 
+L 240.648164 82.175374 
+Q 241.248164 82.175374 241.248164 81.575374 
+L 241.248164 61.278733 
+Q 241.248164 60.678733 240.648164 60.678733 
+L 175.511836 60.678733 
+Q 174.911836 60.678733 174.911836 61.278733 
+L 174.911836 81.575374 
+Q 174.911836 82.175374 175.511836 82.175374 
+z
+" style="fill: #dde8f6; stroke: #272727; stroke-width: 0.75; stroke-linejoin: miter"/>
+    </g>
+    <text style="fill: #272727; font: 7.5px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif" transform="translate(178.061836 69.284983)">Energy landscape</text>
+    <!-- $E_\theta(G_x,r)$ -->
+    <g style="fill: #272727" transform="translate(193.0425 77.534749)">
+     <text>
+      <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="0 11.095581 24.078247" y="-0.921875">EGr</tspan>
+      <tspan style="font: oblique 5.25px 'DejaVu Sans'" x="4.73877 16.907349" y="0.390625">θx</tspan>
+      <tspan style="font: 7.5px 'DejaVu Sans'" x="8.169556 20.233032 27.161743" y="-0.921875">(,)</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_4">
+    <g id="patch_5">
+     <path d="M 267.334148 82.016819 
+L 309.529852 82.016819 
+Q 310.129852 82.016819 310.129852 81.416819 
+L 310.129852 61.525178 
+Q 310.129852 60.925178 309.529852 60.925178 
+L 267.334148 60.925178 
+Q 266.734148 60.925178 266.734148 61.525178 
+L 266.734148 81.416819 
+Q 266.734148 82.016819 267.334148 82.016819 
+z
+" style="fill: #f0c0cc; stroke: #272727; stroke-width: 0.75; stroke-linejoin: miter"/>
+    </g>
+    <text style="fill: #272727; font: 7.5px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif" transform="translate(269.884148 69.443538)">Equilibrium</text>
+    <!-- $r^*$ -->
+    <g style="fill: #272727" transform="translate(284.2695 77.376194)">
+     <text>
+      <tspan style="font: oblique 7.5px 'DejaVu Sans'" x="0" y="-0.78125">r</tspan>
+      <tspan style="font: 5.25px 'DejaVu Sans'" x="4.478927" y="-3.84375">*</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_5">
+    <g id="patch_6">
+     <path d="M 324.429464 82.106468 
+L 397.068136 82.106468 
+Q 397.668136 82.106468 397.668136 81.506468 
+L 397.668136 61.347639 
+Q 397.668136 60.747639 397.068136 60.747639 
+L 324.429464 60.747639 
+Q 323.829464 60.747639 323.829464 61.347639 
+L 323.829464 81.506468 
+Q 323.829464 82.106468 324.429464 82.106468 
+z
+" style="fill: #f3d37a; stroke: #272727; stroke-width: 0.75; stroke-linejoin: miter"/>
+    </g>
+    <text style="fill: #272727; font: 7.5px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif" transform="translate(326.979464 69.445296)">Calibrated boundary</text>
+    <!-- $\Gamma_\alpha$ -->
+    <g style="fill: #272727" transform="translate(356.7738 77.465843)">
+     <text>
+      <tspan style="font: 7.5px 'DejaVu Sans'" x="0" y="-0.171875">Γ</tspan>
+      <tspan style="font: oblique 5.25px 'DejaVu Sans'" x="4.255029" y="1.140625">α</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="patch_7">
+    <path d="M 73.4904 71.470999 
+Q 79.5168 71.470999 84.592871 71.470999 
+" style="fill: none; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+    <path d="M 81.792871 70.070999 
+L 84.592871 71.470999 
+L 81.792871 72.870999 
+z
+" style="fill: #272727; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 153.8424 71.470999 
+Q 163.8864 71.470999 172.980071 71.470999 
+" style="fill: none; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+    <path d="M 170.180071 70.070999 
+L 172.980071 71.470999 
+L 170.180071 72.870999 
+z
+" style="fill: #272727; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 242.2296 71.470999 
+Q 248.256 71.470999 253.332071 71.470999 
+" style="fill: none; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+    <path d="M 250.532071 70.070999 
+L 253.332071 71.470999 
+L 250.532071 72.870999 
+z
+" style="fill: #272727; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 322.5816 71.470999 
+Q 324.5904 71.470999 325.648871 71.470999 
+" style="fill: none; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+    <path d="M 322.848871 70.070999 
+L 325.648871 71.470999 
+L 322.848871 72.870999 
+z
+" style="fill: #272727; stroke: #272727; stroke-width: 0.85; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="fill: #606060; font: 7px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif; text-anchor: middle" x="208.08" y="122.790169" transform="rotate(-0 208.08 122.790169)">Representation, physics, perturbation, stability and calibration are projections of one constrained energy landscape.</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #272727; font: 9px 'Arial', 'DejaVu Sans', 'Liberation Sans', sans-serif; text-anchor: middle" x="208.08" y="13.751719" transform="rotate(-0 208.08 13.751719)">Single unified constrained energy principle</text>
+   </g>
+  </g>
+ </g>
+</svg>

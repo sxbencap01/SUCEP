@@ -1,0 +1,11 @@
+constraint,metric,value
+physics_surrogate_risk,sucep_mean_risk,30.198096996096613
+physics_surrogate_risk,best_existing_baseline_mean_risk,112.71760397922698
+hard_process_limit,hard_violation_rate_percent,0.0
+three_stage_profile_law,selected_profile_law_satisfied_ratio,1.0
+three_stage_profile_law,selected_mean_profile_law_score,0.0
+energy_smoothness,mean_gradient_norm,0.2151079527150159
+energy_smoothness,max_gradient_norm,0.9420918226242064
+structural_perturbation,mean_abs_energy_shift,0.1320578273461788
+decision_stability,mean_risk_envelope_width,45.9455409623958
+decision_boundary_calibration,empirical_coverage,1.0

@@ -1,0 +1,7 @@
+block,x,y
+"$z_x,r$",0.25,0.72
+"$\rho(x,r)$",0.25,0.33
+free branch,0.62,0.72
+monotonic branch,0.62,0.33
+"bounded
+$E_\theta$",0.9,0.52

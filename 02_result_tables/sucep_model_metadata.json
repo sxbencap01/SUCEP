@@ -1,0 +1,109 @@
+{
+  "feature_cols": [
+    "component_count",
+    "unique_padID",
+    "unique_partNumber",
+    "board_length",
+    "board_width",
+    "board_height",
+    "layout_area",
+    "component_density",
+    "pos_x_mean",
+    "pos_x_std",
+    "pos_y_mean",
+    "pos_y_std",
+    "pad_entropy",
+    "part_entropy",
+    "yield_rate"
+  ],
+  "graph_cols": [
+    "graph_spatial_mass",
+    "graph_thermal_mass",
+    "graph_same_part_mass",
+    "graph_radius_mean",
+    "graph_radius_std"
+  ],
+  "stats": {
+    "component_count": {
+      "mean": 4774.122159090909,
+      "std": 7184.234871749637
+    },
+    "unique_padID": {
+      "mean": 268.6619318181818,
+      "std": 280.38947531780747
+    },
+    "unique_partNumber": {
+      "mean": 1.0,
+      "std": 1.0
+    },
+    "board_length": {
+      "mean": 155.60414772727273,
+      "std": 52.289943631213156
+    },
+    "board_width": {
+      "mean": 103.97176136363636,
+      "std": 37.75916406332686
+    },
+    "board_height": {
+      "mean": 1.8112215909090907,
+      "std": 0.35134956820705954
+    },
+    "layout_area": {
+      "mean": 6087.889651058314,
+      "std": 7249.3973853498965
+    },
+    "component_density": {
+      "mean": 11.229850080069461,
+      "std": 67.38349586179379
+    },
+    "pos_x_mean": {
+      "mean": 44.71270615965048,
+      "std": 62.63539548088689
+    },
+    "pos_x_std": {
+      "mean": 20.302543501434585,
+      "std": 13.647810556601824
+    },
+    "pos_y_mean": {
+      "mean": 42.41499052893817,
+      "std": 86.67841068840269
+    },
+    "pos_y_std": {
+      "mean": 17.50955524658626,
+      "std": 13.577853662736269
+    },
+    "pad_entropy": {
+      "mean": 5.036334734566116,
+      "std": 1.1819328295713676
+    },
+    "part_entropy": {
+      "mean": -1.0000889005818408e-12,
+      "std": 1.0
+    },
+    "yield_rate": {
+      "mean": 0.8621241829845158,
+      "std": 0.11183201818686145
+    },
+    "graph_spatial_mass": {
+      "mean": 0.4511681872982205,
+      "std": 0.2579956704459184
+    },
+    "graph_thermal_mass": {
+      "mean": 0.4990803393826379,
+      "std": 0.17236922017611309
+    },
+    "graph_same_part_mass": {
+      "mean": 1.0,
+      "std": 1.0
+    },
+    "graph_radius_mean": {
+      "mean": 25.338731766350065,
+      "std": 16.551824408278566
+    },
+    "graph_radius_std": {
+      "mean": 10.986615782119172,
+      "std": 7.258009060550891
+    }
+  },
+  "device": "cuda"
+}

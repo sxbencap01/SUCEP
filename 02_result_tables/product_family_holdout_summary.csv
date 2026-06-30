@@ -1,0 +1,2 @@
+﻿"setting","status","train_jobs","test_jobs","epochs","heldout_group","method","temp_mae","speed_mae","real_curve_deviation","physical_violation_rate","hard_process_violation_rate","calibrated_high_risk_warning_rate","risk_score_mean","delta_t_mean","failed_rate"
+"product_family_holdout","evaluated","299","75","80","GROUP_49","SUCEP","13.442436962277382","21.500084948889015","17.742453952055186","0.0","0.0","0.0","33.13553816510245","32.57462420677478","0.0"

@@ -1,0 +1,11 @@
+variant,epochs,method,temp_mae,speed_mae,real_curve_deviation,physical_violation_rate,hard_process_violation_rate,calibrated_high_risk_warning_rate,risk_score_mean,delta_t_mean,failed_rate,risk_increase_vs_full_retrain,display_label,display_order
+no monotonic branch,80,no monotonic branch,13.905068629206925,23.37603991293972,18.580276611794865,0.0,0.0,0.0,31.22510743034019,31.96534086117158,0.0,2.7670457590356072,"No monotonic
+branch",0
+no local smoothness loss,80,no local smoothness loss,14.286811636789594,23.342141877956127,18.95524001238082,0.0,0.0,0.0,30.1399146315761,31.446605718785527,0.0,1.6818529602715169,"No local
+smoothness loss",1
+no graph descriptors,80,no graph descriptors,14.389017268177623,23.694779684336694,19.12797320504497,0.0,0.0,0.0,29.673533374784423,31.197821783385702,0.0,1.2154717034798388,"No graph-conditioned
+descriptors",2
+Full SUCEP retrain,80,Full SUCEP retrain,15.191540871649432,24.489072447197135,20.08935536108886,0.0,0.0,0.0,28.458061671304584,30.819687735627323,0.0,0.0,"Full SUCEP
+retrain",3
+no graph perturbation loss,80,no graph perturbation loss,16.015740665285907,25.864344018329863,21.18860946895188,0.0,0.0,0.0,27.096669630453672,29.855693334125693,0.0,-1.3613920408509124,"No descriptor
+perturbation loss",4

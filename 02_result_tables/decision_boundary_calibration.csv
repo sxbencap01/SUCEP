@@ -1,0 +1,2 @@
+method,alpha,finite_sample_q,q,conservative_envelope,calibration_jobs,test_jobs,empirical_coverage,mean_interval_width
+SUCEP,0.1,119.17914617020267,163.79346828560475,True,26,49,1.0,327.5869365712095
