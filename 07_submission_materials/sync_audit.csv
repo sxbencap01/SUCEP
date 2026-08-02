@@ -1,0 +1,7 @@
+check,status
+graph_transformer_absent,True
+causal_discovery_absent,True
+actual_thermal_risk_absent,True
+online_deployment_absent,True
+canonical_physics_risk_present,True
+canonical_conformal_present,True
