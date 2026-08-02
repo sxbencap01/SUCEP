@@ -1,0 +1,9 @@
+index,intervention,mean,std,label,display_order,overall_mean_abs_energy_shift
+0,do(remove_radius_context),0.1283707424085967,0.1995282828505113,"Radius
+context",0,0.1320578273461788
+1,do(remove_same_part),0.1221991363836794,0.1801726904565946,"Same
+identifier",1,0.1320578273461788
+2,do(remove_spatial),0.1426498841266242,0.2185542196087579,"Spatial
+crowding",2,0.1320578273461788
+3,do(remove_thermal),0.1350115464658153,0.1781979934868138,"Thermal
+proxy",3,0.1320578273461788

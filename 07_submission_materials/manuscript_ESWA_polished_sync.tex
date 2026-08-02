@@ -1,0 +1,980 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\Urlmuskip=0mu plus 2mu\relax
+\emergencystretch=3em
+\sloppy
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}
+\setlength{\floatsep}{14pt plus 3pt minus 3pt}
+\title{Conservative SMT Reflow Process-Parameter Recommendation via Graph-Conditioned Constrained Energy Learning}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+An Auditable Graph-Conditioned Energy-Based Decision System for Constraint-Aware surface-mount technology Reflow Process-Parameter Recommendation
+
+
+Xin Su1,2,*, Yichen Liu 1
+
+
+\section*{1 The School of Automotive Engineering, Chengdu Aeronautic Polytechnic University, Chengdu 610100, China}
+
+\section*{2 School of Computer Science and Software Engineering, Southwest Petroleum University, Chengdu 610500, China}
+
+E-mail addresses: Xin Su(2300018@cap.edu.cn)
+
+
+Abstract: SMT reflow soldering requires oven settings that satisfy thermal process windows while adapting to board structure and historical production practice. However, industrial databases often contain component-level records and adopted oven settings without synchronized thermocouple profiles or complete downstream quality labels. This paper proposes SUCEP, an auditable graph-conditioned energy-based decision system for retrospective SMT reflow process-parameter recommendation under incomplete production data. SUCEP combines task-level structural features and graph-conditioned relational descriptors with historical-case evidence, learned compatibility scoring, physics-derived feasibility constraints, decision-envelope auditing and conservative split-conformal calibration. The resulting system ranks and selects process-parameter settings while preserving traceability to historical production evidence. The method was evaluated on 1,773,079 component-level production records aggregated into 374 job-level records. On 49 final-test jobs, SUCEP achieved a mean physics-derived surrogate risk of 30.198, compared with 112.718 for the strongest conventional baseline, corresponding to a 73.21\% reduction. It maintained 0.0\% hard process-limit violation and 1.000 preheat-soak-peak profile-law satisfaction. Conservative split-conformal calibration achieved empirical coverage of 1.000 with intentionally wide decision intervals. Internal product-family holdout, template-cluster holdout, set-point noise and heat-transfer perturbation audits further supported robustness within the available production database. These results support SUCEP as a reproducible and auditable intelligent decision system for retrospective process-parameter recommendation. The reported evidence concerns physics-derived feasibility within the available production database and does not establish measured thermal-response accuracy or autonomous production performance.
+
+
+Keywords: SMT reflow soldering; intelligent decision system; process-parameter recommendation; graph-conditioned relational descriptors; constrained energy learning; physics-derived surrogate risk; conformal calibration.
+
+
+Introduction
+
+
+surface-mount technology (SMT) reflow soldering is a central thermal joining process in electronics manufacturing. During reflow, a printed circuit board assembly passes through a multi-zone oven so that solder paste can be activated, melted and solidified within an acceptable thermal process window. In engineering practice, the controllable in-oven process is usually organized into preheating, soaking and peak-reflow stages, while post-oven cooling is mainly governed by natural cooling and downstream handling. A feasible oven profile must therefore balance peak temperature, time above liquidus, inter-component thermal difference, adjacent-zone smoothness and conveyor speed, rather than merely reproduce a historical set point (IPC/JEDEC, 2014). IPC guidance also emphasizes that reflow and wave soldering processes should be assessed against process-window limits rather than isolated temperature settings (PIEK, 2017). This balance becomes more difficult in high-mix production, where board geometry, component density, package distribution and product-family templates vary from job to job.
+
+
+This paper studies SMT reflow process-parameter recommendation from real production history. For a target production job, the input consists of job-level structural features and graph-conditioned relational descriptors derived from component-layout records; the output is a ten-zone oven-temperature setting and conveyor speed. This task is different from direct thermal-profile prediction. In many production databases, synchronized board-level thermocouple curves, measured peak/TAL values, solder-joint metallurgical inspection labels and prospective production feedback are not available for every job. What is available at scale is usually a mixture of adopted oven settings, component-level placement records, product-family metadata, parameter-template information and retrospective quality descriptors. A practically useful method must therefore recommend feasible process-parameter settings under incomplete production evidence while remaining traceable enough for engineering review.
+
+
+Existing approaches address parts of this setting but do not fully resolve the resulting decision-support problem. Template reuse and nearest-case retrieval preserve engineering traceability, but they cannot explicitly learn how structural variation changes the feasible decision landscape. Supervised regression can imitate historical adopted settings, but the adopted setting may reflect template inheritance, operator preference or conservative production habits rather than a lower-risk feasible decision. Simulation-driven or measured-profile optimization can be accurate when calibrated board models or synchronized thermocouple curves are available, but it is difficult to apply retrospectively when most historical jobs lack measured thermal responses. Physics-informed and constrained industrial AI provides a useful principle for embedding feasibility into learning under sparse or noisy observations (Karniadakis et al., 2021), while structured evidence with calibrated uncertainty supports auditable decisions under incomplete industrial records (M. Gao \& Klesse, 2026). However, SMT reflow recommendation additionally requires historical production memory, structural context, process-window constraints and conservative decision-boundary reporting to be coupled in a single workflow.
+
+
+The available production records also contain structural information that is not fully used by ordinary template reuse or tabular regression. PCB thermal behavior is affected not only by aggregate counts and board dimensions, but also by spatial crowding, repeated-part patterns and approximate thermal-coupling relations. Real-world graph-learning studies show that relational representations can help structured-data modeling, but they are also sensitive to noise, imbalance and distribution shifts (Ju \& Others, 2024). Uncertainty studies in graph learning further suggest that relational representations require explicit reliability assessment when used for downstream decisions (Wang \& Others, 2024). For the present database, the evidence resolution supports compact graph-derived summaries rather than component-level graph neural claims. We therefore use graph-conditioned relational descriptors as a conservative structural representation. These descriptors summarize spatial mass, thermal-coupling proxies, repeated-part relations and layout dispersion, and they condition the learned decision energy within the resolution supported by the production data. The graph convolutional network (Kipf \& Welling, 2017) provides a foundational approach for encoding relational structure in such settings.
+
+
+A second requirement is that recommendation should be formulated as a constrained decision problem rather than as point prediction. Energy-based learning provides a natural way to assign lower energy to more compatible input-output pairs and to combine probabilistic ranking with optimization over candidate decisions (Y. LeCun \& Huang, 2006). Energy-based probabilistic regression further shows that learned energy can represent conditional compatibility for continuous outputs (F. K. Gustafsson \& Schon, 2019). In the present setting, this view allows a candidate oven profile to be evaluated jointly with the target board representation, physics-derived feasibility descriptors and proximity to historical evidence. Nevertheless, an unconstrained learned energy is insufficient for reflow soldering. The final recommendation must remain inside a bounded process domain defined by oven-zone limits, conveyor-speed limits, adjacent-zone smoothness and the preheat-soak-peak in-oven profile law.
+
+
+Uncertainty reporting is also necessary because a low-energy recommendation is not automatically ready for industrial use. Conformal prediction can provide distribution-free uncertainty sets under exchangeability assumptions (Angelopoulos \& Bates, 2021), and recent theoretical work has clarified its finite-sample logic and limitations for modern learning systems (A. N. Angelopoulos \& Bates, 2024). Conformal process-monitoring studies further show the value of calibrated uncertainty reporting in industrial systems that must remain interpretable under uncertain operating conditions (Burger, 2025). For retrospective SMT reflow recommendation, this means that the method should report not only a recommended setting, but also a conservative decision boundary indicating whether the recommendation remains within a calibrated risk region.
+
+
+To address these gaps, we propose SUCEP, an auditable graph-conditioned energy-based decision system for constraint-aware SMT reflow process-parameter recommendation. Its purpose is to integrate historical case evidence, learned compatibility, physics-derived feasibility and calibrated decision reporting within a unified operational workflow. Figure 1 summarizes the motivation and the unified decision workflow. Under incomplete production evidence, conventional routes such as template reuse, supervised regression and measured-profile optimization each address only part of the problem: they preserve traceability, imitate historical settings or provide calibrated physical response only when sufficient measurements or models are available. SUCEP is designed to bridge this gap by combining historical production evidence, graph-conditioned relational descriptors, process constraints and conservative calibration in a single auditable workflow.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig1.png}
+\caption{SUCEP as a constrained decision-support framework under incomplete SMT production data.}
+\label{fig:sucep-1}
+\end{figure}
+
+Specifically, SUCEP maps each production job to task-level structural features and relation-aware graph-summary descriptors, learns a structured constrained energy function over target jobs and candidate oven profiles, reuses historical process settings as a probabilistic case mixture, and solves a constrained equilibrium problem over feasible process-parameter settings. The unified decision objective integrates learned compatibility energy with physics-derived surrogate risk, profile-law consistency, adjacent-zone smoothness and proximity to historical evidence. The method finally reports an engineer-reviewable recommendation, including the ten-zone oven setting, conveyor speed, decision envelope and conservative split-conformal decision boundary using calibration jobs separated from final test jobs.
+
+
+This study makes four contributions. First, it formulates SMT reflow process-parameter recommendation as an intelligent decision problem under incomplete industrial evidence, rather than as direct thermal-profile prediction or historical-setting imitation. Second, it develops an auditable graph-conditioned energy-based decision system in which relational layout descriptors and historical production cases jointly characterize candidate compatibility. Third, it integrates learned energy scoring with physics-derived feasibility constraints, constrained candidate selection, decision-envelope reporting and conservative split-conformal calibration. Fourth, it evaluates the complete system using conventional intelligent-system baselines, objective-component and retrain-level ablations, internal domain-shift holdouts and industrial perturbation audits. On the final retrospective test jobs, SUCEP reduced mean physics-derived surrogate risk from 112.718 for the strongest conventional baseline to 30.198 while maintaining zero hard process-limit violations.
+
+
+Figure 1 SUCEP as a constrained decision-support framework under incomplete SMT production data. The framework integrates historical evidence, relational descriptors, process constraints and conservative calibration to produce engineer-reviewable SMT reflow recommendations.
+
+
+Related Work
+
+
+This section positions SUCEP against four bodies of work: SMT reflow process modeling, industrial process-parameter recommendation, physics-informed and constrained industrial AI, and energy-based decision learning with calibrated uncertainty. Rather than repeating the motivation in Section 1, it clarifies the assumptions of existing methods and explains why graph-conditioned constrained energy learning is used for retrospective decision support.
+
+
+\subsection{2.1 SMT Reflow Process Modeling and Constraints}
+
+SMT reflow soldering is commonly described as a staged thermal process governed by process-window constraints. Standards for moisture/reflow sensitivity classification emphasize that components must remain within allowable thermal exposure limits during reflow (IPC/JEDEC, 2014). IPC guidance further indicates that mass soldering processes should be evaluated by whether the measured or inferred thermal profile lies within an acceptable process window, rather than by isolated oven set points alone (PIEK, 2017). Thus, the engineering object is not merely a vector of zone temperatures, but a time-temperature response affected by solder-paste behavior, component tolerance, board thermal mass and conveyor dwell time.
+
+
+The main descriptors of reflow feasibility include peak temperature, time above liquidus (TAL), thermal spread across components, ramp behavior and conveyor speed. Peak temperature and TAL determine whether solder reflow is sufficient without excessive thermal exposure, while thermal spread and ramp behavior reflect profile uniformity and process stability. Conveyor speed couples the stages by changing the residence time in each oven zone. These factors explain why a small change in zone temperature or speed may move a board from a feasible process window to a marginal one.
+
+
+Thermal-profile modeling and process-parameter recommendation are related but distinct tasks. Thermal-profile modeling estimates the board-level thermal response and typically requires thermocouple measurements, virtual profiling, calibrated heat-transfer models or high-fidelity simulations. Process-parameter recommendation instead selects a feasible oven profile for a target job, often when such measured thermal responses are incomplete or unavailable in historical records. Recent physics-informed manufacturing studies show that physical laws and surrogate responses can improve model consistency in data-limited settings (Karniadakis et al., 2021). However, most of these studies still focus on predicting physical responses, whereas this work uses a physics-derived surrogate risk as a consistent ranking and screening criterion for retrospective process-parameter decision support.
+
+
+This distinction defines the scope of SUCEP. The method does not claim to predict thermocouple-measured board-level thermal curves, measured peak/TAL trajectories or solder-joint metallurgical outcomes. Instead, it evaluates candidate process-parameter settings through a physics-derived surrogate risk that encodes peak, TAL, temperature-spread and profile-law penalties. SMT process modeling therefore motivates the physical constraint field used in SUCEP, but the contribution of this study is a constrained recommendation workflow for incomplete production histories rather than a substitute for instrumented thermal qualification.
+
+
+\subsection{2.2 Industrial Process-Parameter Recommendation}
+
+Industrial process-parameter selection has long relied on expert templates, historical reuse and local adjustment. Case-based reasoning formalized the idea that previous engineering cases can be retrieved and adapted for new tasks (Aamodt \& Plaza, 1994). This idea remains attractive in production environments because historical cases preserve operator knowledge, equipment familiarity and process-family continuity. However, nearest historical reuse does not automatically distinguish a safely inherited template from a lower-risk feasible candidate when board structure, component density or product-family context changes. Within the broader context of intelligent manufacturing (Zhong et al., 2017), data-driven process optimization has become increasingly important alongside traditional expert-driven approaches.
+
+
+Data-driven manufacturing models provide another important line of work. Deep learning and machine-learning studies have shown that process observations can be used to predict welding quality, defect risk or critical process parameters when sensor streams and quality labels are available (S. Rajasekaran \& Rajashekarappa, 2026; Y. Hahn \& Meisen, 2023). These methods are useful for predictive quality control, but they usually assume that the task is to infer an outcome from observed process data. SMT reflow recommendation poses a different question: which process-parameter setting should be selected before production for a new or repeated job under incomplete historical evidence?
+
+
+Knowledge-based and retrieval-augmented process planning methods further emphasize the value of structured production evidence. Knowledge graph and large-language-model fusion has been used to improve verifiability and explainability in manufacturing process planning (D. Hoang \& Imani, 2025), and industrial graph-augmented retrieval shows that structural retrieval can provide information beyond vector similarity alone (Chethan, 2026). These studies support the use of structured historical evidence, but they mainly address knowledge retrieval or planning explanation rather than continuous constrained process-parameter selection.
+
+
+Online design-of-experiments, Bayesian optimization and closed-loop predictive-quality systems address a different setting. Physics-informed Bayesian optimization can accelerate engineering design when simulation or experimental feedback is available during optimization (Asef \& Vagg, 2025), and predictive-quality systems can adapt when streaming process observations are collected during production (M. Gao \& Klesse, 2026). The present study does not assume such prospective feedback. It addresses retrospective decision support from existing production records, where the recommendation must be auditable before use and cannot rely on new production trials during evaluation.
+
+
+These studies motivate the historical-evidence component of SUCEP but do not fully define the decision problem considered here. SUCEP treats historical process settings as discrete evidence points rather than optimal labels, learns a graph-conditioned decision energy over candidate settings, and constrains the final recommendation using physics-derived feasibility safeguards.
+
+
+\subsection{2.3 Physics-Informed and Constrained Industrial AI}
+
+Physics-informed machine learning has become an important approach for engineering systems in which data are sparse, noisy or incomplete. Its central idea is to restrict or regularize learning with physical laws, conservation principles or process equations rather than relying only on statistical correlations (Karniadakis et al., 2021). Scalable physics-informed neural and graph-network studies further show that physical structure can be incorporated into learning systems for complex geometries and multiscale phenomena (K. Shukla \& Karniadakis, 2022). This principle is relevant to SMT reflow because feasible process-parameter settings must satisfy thermal and process-window logic even when direct board-level measurements are unavailable. The physics-informed neural network (Raissi et al., 2019) provides a foundational architecture for embedding physical laws into learning systems and has been widely adopted for PDE-constrained engineering problems.
+
+
+Manufacturing applications further illustrate why physical priors are useful outside benchmark datasets. Physics-informed learning for smart additive manufacturing highlights the value of embedding process physics to improve transparency and generalization (R. Sharma \& Guo, 2024), while reviews of metal additive manufacturing show that purely data-driven models may be accurate inside observed regimes but physically inconsistent under sparse or shifted conditions (D. Patel \& Guo, 2025). Similar ideas appear in physics-informed stress-strain prediction and hybrid physical-statistical process modeling, where constitutive laws or physical principles help learned representations remain sensitive to meaningful process variation (Duan \& Wu, 2026) (S. Basterrech \& Mohanty, 2025). For reflow soldering, the analogous concern is that a model may imitate historical settings while still producing a marginal peak, TAL or temperature-spread response under a changed board structure.
+
+
+Constrained industrial AI extends this idea from prediction to decision support. In engineering decisions, constraints can define feasible regions, reject physically implausible candidates and make decision traces easier to audit. Differentiable optimization layers and task-based learning have shown that prediction and downstream decision objectives can be linked more tightly than in standard supervised learning (Amos \& Kolter, 2017; P. L. Donti \& Kolter, 2017). SUCEP follows this decision-aware direction, but adapts it to incomplete SMT production records: a learned graph-conditioned energy is combined with physics-derived surrogate risk, profile-law consistency, adjacent-zone smoothness and proximity to historical evidence during constrained equilibrium search.
+
+
+This design also defines the scope of the physical claim. The physics-derived surrogate risk used in SUCEP does not replace instrumented thermal qualification or measured board-level thermal validation. Instead, it provides a consistent screening and ranking criterion that can be applied uniformly to all candidate methods under the same retrospective evidence. The reported ablations, holdouts and perturbation tests therefore evaluate whether the decision workflow behaves consistently under internal data shifts and process perturbations, rather than proving universal thermal validity.
+
+
+Physics-informed and constrained industrial AI therefore motivates the feasibility-aware component of SUCEP. However, the present setting also requires historical traceability and calibrated decision reporting; SUCEP addresses this by placing historical evidence, physical feasibility and decision calibration within a single constrained recommendation objective.
+
+
+\subsection{2.4 Energy-Based Decision Learning and Calibration}
+
+Energy-based learning provides a flexible way to score candidate outputs through a learned compatibility function. Classical energy-based learning formulated prediction as assigning low energy to compatible input-output pairs and high energy to incompatible ones (Y. LeCun \& Huang, 2006). Energy-based probabilistic regression further showed that learned energy functions can represent conditional compatibility for continuous outputs  (F. K. Gustafsson \& Schon, 2019). This view is relevant to SMT reflow recommendation because the output is not a class label, but a continuous oven profile and conveyor-speed vector that must be ranked, constrained and selected. Implicit energy-based models further extend this compatibility view by learning energy landscapes that capture complex output dependencies without requiring explicit normalization (Du \& Mordatch, 2019).
+
+
+In the present setting, energy-based decision learning is useful because historical process settings should not be treated as unquestioned ground-truth optima. Instead, they can be viewed as discrete evidence points in the historical production memory. This allows a target job and candidate process setting to be evaluated jointly, while preserving the traceability of historical cases. However, learned compatibility alone is not sufficient for industrial recommendation; it must be coupled with physical feasibility constraints and auditable decision rules.
+
+
+Calibration is required because a low-energy recommendation does not automatically imply an acceptable industrial decision boundary. Conformal prediction provides distribution-free uncertainty sets under exchangeability assumptions (Angelopoulos \& Bates, 2021), and recent theoretical work has clarified both its finite-sample logic and its limitations under distribution shift (A. N. Angelopoulos \& Bates, 2024). Conformal process-monitoring and trustworthy-AI studies further show that calibrated uncertainty is useful for making industrial decision signals more transparent (Burger, 2025). For SUCEP, conservative split-conformal calibration is therefore used as a decision-boundary layer, not as evidence that the physics-derived surrogate risk has been validated against measured board-level thermal curves. The jackknife+ method (Barber et al., 2021) further extends conformal inference to provide predictive confidence sets with finite-sample validity under minimal distributional assumptions.
+
+
+Industrial validation must also address robustness and internal distribution shift. Real-world graph-learning studies show that relational representations can degrade under noise or out-of-distribution conditions (Ju \& Others, 2024), and graph-uncertainty studies emphasize the need for reliability assessment when graph-conditioned representations feed downstream decisions (Wang \& Others, 2024). Manufacturing-quality studies similarly indicate that process drift and changing production conditions can undermine fixed predictive models (M. Gao \& Klesse, 2026). These findings motivate the use of internal product-family holdouts, template-cluster holdouts, process perturbation tests and retrain-level mechanism ablations in the present study. These tests are internal robustness probes rather than substitutes for cross-site or cross-oven validation.
+
+
+Overall, energy-based learning motivates decision scoring, conformal calibration motivates uncertainty reporting, and robustness studies motivate internal shift evaluation. SUCEP combines these ideas with process constraints and historical evidence to support retrospective SMT reflow process-parameter recommendation under incomplete production data. Table 1 summarizes this positioning by comparing the main evidence capability of each method family with the remaining gap for retrospective constrained SMT reflow recommendation. Taken together, existing studies provide valuable methods for case reuse, constrained learning, energy-based scoring and uncertainty calibration, but they do not directly address their integration into an auditable intelligent decision system for SMT reflow recommendation under incomplete production records. SUCEP addresses this system-level gap by assigning distinct roles to historical evidence, learned compatibility, physics-derived feasibility and calibrated decision reporting.
+
+
+Table 1 Positioning of SUCEP against related method families.
+
+
+Problem Formulation
+
+
+This section formalizes SMT reflow process-parameter recommendation as a retrospective constrained decision-support problem. It defines the input-output objects, the industrial constraint domain, the decision objective and the evidence boundary used throughout the paper. The formulation follows two principles: physical and process constraints are part of the decision space rather than post-hoc explanations (Karniadakis et al., 2021), and the model should support the downstream recommendation objective rather than only imitate historical labels (P. L. Donti \& Kolter, 2017).
+
+
+\subsection{3.1 Reflow Process-Parameter Recommendation Setting}
+
+Let  denote the historical production memory. For production job , is the task-level structural feature vector,  is the graph-conditioned relational descriptor vector derived from PCB component-layout records,  is the adopted process-parameter setting, and  denotes available metadata such as product-family and parameter-template information. Treating structured production history as reusable evidence is consistent with knowledge-supported manufacturing process planning.
+
+
+In this study, the process-parameter vector is defined as:
+
+
+Where  is the set temperature of oven zone  in degrees Celsius, and  is the factory-recorded conveyor-speed value. Given a target job  with descriptors , the goal is to recommend a feasible setting  that remains traceable to historical production evidence while reducing physics-derived surrogate risk.
+
+
+The structural vector  summarizes job-level information such as component count, unique pad and part counts, board geometry, layout density and diversity measures. The relational descriptor  summarizes graph-derived layout evidence, including spatial crowding, approximate thermal coupling, repeated-part relations and layout dispersion. This representation is deliberately conservative: the available records support compact graph-conditioned relational descriptors, but they do not justify stronger component-level graph-neural or edge-level causal claims.
+
+
+Figure 2 provides an overview of the retrospective recommendation problem defined in this section. The historical production memory D contains task-level structural vectors , graph-conditioned relational descriptor vectors , adopted process-parameter vectors  and metadata m\_i. For a target job q, SUCEP uses  to retrieve historical evidence, form the anchor setting , and select a feasible recommendation  over the bounded domain . The recommendation is obtained by minimizing a constrained decision objective that combines learned compatibility energy with physics-derived surrogate risk, profile-law consistency, smoothness and proximity to historical evidence.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig2.png}
+\caption{Problem formulation for retrospective SMT reflow process-parameter recommendation.}
+\label{fig:sucep-2}
+\end{figure}
+
+Figure 2 Problem formulation for retrospective SMT reflow process-parameter recommendation.
+
+
+The target output is not a measured board-level thermal curve. It is a process-parameter vector that can be submitted to engineering review as a candidate oven profile. Thermal-profile prediction estimates board response and usually requires synchronized thermocouple curves or calibrated simulation. In contrast, the present task selects a feasible oven setting under incomplete production memory. SUCEP therefore treats historical adopted settings as discrete evidence points rather than unquestioned optimal labels.
+
+
+Table 2 summarizes the main input-output objects, symbols and constraint terms used throughout the formulation and the subsequent SUCEP methodology.
+
+
+Table 2 Input-output and notation summary.
+
+
+\subsection{3.2 Industrial Constraint Domain}
+
+The feasible decision domain is defined over the ten controllable in-oven zones and the conveyor speed. Let
+
+
+Where ,  and  denote the preheat, soak and peak-reflow zones, respectively. Post-oven cooling is not included in , because it is treated as natural cooling rather than a controllable oven-temperature stage. This is a formulation choice and does not imply that cooling is physically irrelevant.
+
+
+For SAC305 solder paste, the implementation uses standard reflow-practice constants to define the retrospective screening domain. These include the solder melting point, soak and peak reference windows, hard process limits, zone-wise feasibility bounds, conveyor-speed bounds and profile-law smoothness thresholds. The detailed constants and their engineering interpretations are summarized in Table 3. These values are used to compare all methods under the same retrospective feasibility domain; they do not replace product-specific process qualification.
+
+
+Table 3 Reflow process-window and profile-law constraints used in the present implementation.
+
+
+The physics-derived surrogate response uses two representative thermal bodies: a large thermal-mass body and a small thermal-mass body. For target job , the effective thermal-mass descriptor is estimated as:
+
+
+Where  is component count,  is component density and  is pad-entropy. The corresponding heat-transfer coefficients are:
+
+
+Where  and  denote the large and small thermal bodies, respectively, and  is the normalized base coefficient.
+
+
+For oven zone , the residence time is:
+
+
+Where  is the nominal zone length and unit conversion is handled consistently with the recorded conveyor-speed unit. The surrogate temperature update for body  is:
+
+
+The surrogate records the large-body peak , small-body peak , maximum body-to-body temperature difference and time above liquidus . The non-negative physics-derived surrogate risk is then
+
+
+Where . This value is a physics-derived surrogate risk, not a measured board-level thermal response. Its role is to provide a consistent feasibility-ranking criterion for all compared methods under the same retrospective production evidence. This use follows physics-informed surrogate modeling studies in manufacturing, where physical descriptors are used to make learned decisions sensitive to meaningful process variation (S. Basterrech \& Mohanty, 2025).
+
+
+The constrained recommendation objective combines learned compatibility and feasibility penalties. Let  be the learned graph-conditioned energy,  be the probabilistic historical case-mixture anchor, and  be the bounded process-parameter domain. SUCEP selects
+
+
+Where:
+
+
+The learning problem estimates  from historical evidence, whereas the decision problem minimizes  over . This separation is central to SUCEP: learned compatibility shapes the candidate landscape, while physics-derived, profile-law, smoothness and proximity terms define the admissible decision. In the current implementation, the local equilibrium search uses , , , and . These weights define the retrospective decision objective and are not tuned on the final test jobs. The bounded-search and feasibility-projection components serve as engineering safeguards, while the learned energy remains the decision potential inside the constrained objective. This differs from unconstrained black-box optimization and from online experimental optimization (Asef \& Vagg, 2025).
+
+
+The profile-law term audits whether the ten controllable zones form a physically reasonable preheat-soak-peak sequence. It penalizes downward trends inside each stage, excessive span inside the soak and peak regions, excessive adjacent-zone jumps and cases in which the peak stage fails to dominate earlier zones. The smoothness term penalizes abrupt adjacent-zone changes, and the proximity term keeps  close to  so that the recommendation remains traceable to historical evidence.
+
+
+Algorithm 1. Retrospective constrained recommendation problem solved by SUCEP.
+
+
+\subsection{3.3 Retrospective Decision-Support Boundary}
+
+The proposed formulation is retrospective industrial decision support. The production database provides historical process-parameter settings, component-level production records and metadata, but it does not provide synchronized board-level thermocouple curves, measured thermal trajectories or metallurgical solder-joint labels for every job. Accordingly, the objective is not to predict a measured thermal profile. It is to select a feasible process-parameter setting by minimizing a constrained decision objective that combines learned compatibility with physics-derived surrogate risk and process constraints.
+
+
+This evidence boundary also limits the interpretation of the results. The physics-derived constraint field provides a consistent screening and ranking criterion for comparing candidate recommendations under the same historical evidence, but it does not prove solder-joint metallurgy or replace product-specific thermal qualification. Similarly, the validation protocol does not assume production A/B trials, operator-in-the-loop deployment or external factory testing. The reported evidence is therefore interpreted through retrospective train, calibration and final-test splits, together with internal product-family and template-cluster holdouts. This boundary is consistent with manufacturing AI studies that emphasize uncertainty quantification and drift-aware validation in production settings (M. Gao \& Klesse, 2026), and it motivates the conservative split-conformal decision-boundary layer used later in the paper (Burger, 2025).
+
+
+With these definitions, Section 3 specifies what must be solved: a constrained recommendation problem over the bounded process-parameter domain . Section 4 then describes how SUCEP solves this problem by constructing graph-conditioned relational descriptors , learning the structured energy , forming the historical case-mixture anchor , searching the constrained domain and calibrating the final decision boundary.
+
+
+Methodology
+
+
+This section describes how SUCEP solves the retrospective constrained recommendation problem defined in Section 3. The method links representation, energy learning, historical case reuse, constrained equilibrium search, decision-envelope reporting and conservative calibration within one decision objective. The design follows the decision-learning view that the model should support the downstream recommendation objective rather than only imitate historical labels. It also follows the energy-based modeling view that candidate outputs can be ranked through a learned compatibility potential.
+
+
+\subsection{4.1 SUCEP Overview}
+
+SUCEP transforms a target SMT production job into a feasible process-parameter recommendation through the following decision chain:
+
+
+Here,  is the task-level structural feature vector of the target job,  is its graph-conditioned relational descriptor vector,  is the learned representation,  is the structured energy assigned to candidate setting ,  is the probability assigned to historical evidence case ,  is the historical case-mixture anchor, and  is the final constrained recommendation.
+
+
+Figure 3 summarizes the methodological workflow of SUCEP. Starting from the historical memory  and target descriptors , SUCEP learns a structured energy field over candidate process settings, converts historical evidence into a probabilistic anchor, searches the bounded domain , and reports both the selected recommendation and its decision evidence.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig3.png}
+\caption{Methodological workflow of SUCEP.}
+\label{fig:sucep-3}
+\end{figure}
+
+The method is therefore organized as a constrained energy decision system rather than as a sequence of independent heuristics. The representation module conditions the energy surface on task-level and graph-derived descriptors. The energy model ranks historical and candidate process-parameter settings. The constraint field adds physics-derived surrogate risk, profile-law consistency, smoothness and proximity penalties. The equilibrium solver searches the bounded process domain defined in Section 3, and the calibration layer reports a conservative decision boundary using calibration jobs separated from final test jobs. All components define, solve or audit the same constrained decision objective.
+
+
+Figure 3 Methodological workflow of SUCEP.
+
+
+Table 4 summarizes the SUCEP components and indicates where each component is detailed in the methodology.
+
+
+Table 4 SUCEP components and their methodological roles.
+
+
+\subsection{4.2 Graph-Conditioned Relational Descriptor Representation}
+
+SUCEP uses relation-aware graph-summary descriptors rather than a high-resolution component-interaction architecture. For each job , the raw component-placement table provides component coordinates and part-number identifiers. Let  be the component set, where each component  has position  and part identifier . When a job contains many components, a fixed-size sampled subset is used to keep descriptor computation stable and comparable across jobs.
+
+
+For components  and , the pairwise Euclidean distance is
+
+
+The graph-conditioned relational descriptor vector is defined as:
+
+
+This representation provides the energy model with compact relational context while remaining consistent with the evidence resolution of the database. It follows the idea that structured production knowledge can improve explainability, but avoids unsupported claims about high-resolution component-level relational mechanisms (D. Hoang \& Imani, 2025).
+
+
+The first descriptor, , measures local spatial crowding through the mean inverse distance to nearest neighbors:
+
+
+Where  denotes the  nearest sampled neighbors of component  . Thermal mass is a distance-decay interaction proxy:
+
+
+Where  is the median sampled pairwise distance and  is a small numerical constant. The third descriptor, , measures repeated-part structure as the fraction of component pairs with identical part identifiers:
+
+
+Finally,  and  are the mean and standard deviation of component distances from the layout center. Together, these five descriptors summarize local spatial crowding, approximate thermal-coupling strength, repeated-part structure, layout spread and layout dispersion. They are used as compact graph-conditioned inputs to the energy model and are exported for audit, while the implementation-level field names are reported only in the supplementary data schema.
+
+
+\subsection{4.3 Structured Constrained Energy Model}
+
+The structured energy model maps a target job and a candidate process-parameter setting to a bounded scalar energy. Let  denote the surrogate feasibility descriptor computed from the physics-derived response. It includes normalized surrogate risk, maximum body-to-body temperature difference, TAL-related deviation, peak-window deviation, smoothness deviation and speed-window deviation. This descriptor is not a measured thermal response. It is used as a surrogate feasibility input for ranking consistency and constraint screening. This design follows physics-informed surrogate modeling studies in manufacturing, where physical descriptors are used to make learned decisions sensitive to meaningful process variation (S. Basterrech \& Mohanty, 2025).
+
+
+As shown in Figure 4, the model first applies descriptor gating to the graph-conditioned relational descriptor vector:
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig4.png}
+\caption{Structured constrained energy model.}
+\label{fig:sucep-4}
+\end{figure}
+
+Where  assigns weights to the relation-summary descriptors and  denotes element-wise multiplication. This gating is descriptor-level weighting, not graph-neural attention over component edges.
+
+
+The target job is then encoded as:
+
+
+Where  is a multilayer perceptron with SiLU activation, layer normalization and dropout. In the implementation, the representation dimension is .
+
+
+The energy model contains a free compatibility branch and a partial monotonic feasibility branch. The free branch is:
+
+
+Where  is the normalized process-parameter vector. The monotonic branch is
+
+
+Because  is non-negative, this branch introduces a partial monotonic bias with respect to the surrogate feasibility descriptors. The final bounded energy is
+
+
+Where  is the sigmoid function. This bounded output stabilizes the scale of the learned energy. The monotonic branch is an architectural bias rather than a claim of strict global monotonicity over the full feasible domain.
+
+
+For training, each positive historical pair () is paired with  negative settings  sampled from other training jobs. The ranking loss is
+
+
+In the implementation, . This loss encourages historical adopted settings to receive lower energy than sampled incompatible settings, while later constrained optimization prevents the model from simply copying historical settings.
+
+
+A monotonic consistency loss further encourages risk-ordered candidate pairs to have energy-ordered scores. Let  be the set of candidate pairs  such that:
+
+
+The monotonic consistency loss is
+
+
+with  and .This term supplements the monotonic branch; it is not the only source of structure in the energy.
+
+
+Two additional regularizers improve local stability and descriptor sensitivity. The local Lipschitz-style regularization is:
+
+
+Where  is a small random perturbation around the adopted setting and . This is local smoothness regularization and audit support, not a formal smoothness certificate over the full process-parameter domain.
+
+
+The descriptor perturbation loss removes one relation descriptor at a time and encourages the corresponding energy shift to be detectable but bounded. Let  denote the descriptor vector with descriptor  masked, and define
+
+
+The descriptor perturbation loss is:
+
+
+Where  and . This is a descriptor-level perturbation regularizer, not an edge-level causal intervention.
+
+
+Finally, an entropy regularizer prevents descriptor gating from collapsing to a single relation descriptor:
+
+
+The total training loss is
+
+
+These training terms make the learned energy more suitable for constrained industrial recommendation. The ranking loss provides historical compatibility, the monotonic and surrogate descriptors improve feasibility alignment, the local smoothness term reduces unstable energy oscillations near observed settings, and the descriptor perturbation term supports sensitivity to relation-summary descriptors. The final recommendation is still selected by the constrained decision objective, rather than by the learned energy alone.
+
+
+The learned energy is not trained as a direct estimator of the physics-derived surrogate risk. It represents conditional compatibility among the target-job representation, historical production evidence and candidate process-parameter setting. Physics-derived risk enters the final constrained decision objective as a separate feasibility-oriented criterion. This separation allows the system to balance historical compatibility, structural responsiveness and process feasibility instead of collapsing recommendation into single-objective surrogate-risk minimization.
+
+
+Figure 4 Structured constrained energy model.
+
+
+\subsection{4.4 Probabilistic Historical Case Mixture}
+
+Historical process-parameter settings are used as discrete evidence points from production memory. For a target job , SUCEP first builds a candidate evidence pool  containing up to 40 training jobs selected by task-level feature distance. The learned energy then scores each historical setting  in this candidate pool. The top- subset is denoted by , with  in the implementation.
+
+
+For each historical case , SUCEP converts the learned energy into a normalized evidence probability:
+
+
+Where:
+
+
+Subtracting  improves numerical stability and does not change the normalized probabilities. Lower-energy historical settings therefore receive larger weights, while all top- cases remain traceable as evidence
+
+
+The probabilistic case-mixture anchor is then computed as
+
+
+The anchor  is not returned directly as the final recommendation. Instead, it serves as a historically grounded center for the constrained equilibrium search in Section 4.5. This design preserves the engineering value of case-based reasoning while allowing the final recommendation to move within a physics-feasible region. In other words, SUCEP uses historical cases as probabilistic production evidence rather than as fixed templates or unquestioned optimal labels.
+
+
+\subsection{4.5 Local Constrained Equilibrium Search Solver}
+
+The final recommendation is obtained by a local constrained equilibrium search around the historical case-mixture anchor , nearest evidence cases and feasibility-projected perturbation seeds. The purpose of this step is not to perform online experimental optimization, but to search a retrospective feasible decision envelope around historically supported process settings.
+
+
+For a target job , SUCEP first constructs a small set of initialization profiles, including the historical case-mixture anchor , nearest evidence cases and projected perturbation seeds. Each initialization is passed through a conservative feasibility projection so that local search begins inside an industrially meaningful thermal-risk basin. This projection is an engineering safeguard rather than the main decision rule.
+
+
+The local optimization objective is the constrained decision objective introduced in Section 3:
+
+
+The optimizer updates the normalized process-parameter vector using Adam and then clamps it to a wide engineering range. The updated candidate is subsequently projected again to the bounded preheat--soak--peak feasible domain. In the current implementation, SUCEP uses  initializations and 30 optimization steps per start. This solver is therefore an auditable local constrained search rather than a differentiable quadratic-programming layer or an online experimental optimization loop.
+
+
+After local optimization, SUCEP builds a feasible candidate envelope from the multi-start solutions and nearby feasible candidates. These candidates are then rescored with an audit-oriented decision score,
+
+
+Here,  is the physics-derived surrogate risk and  is the distance to the historical anchor. The role of  is not to replace the local optimization objective , but to provide a transparent final re-ranking score over the generated feasible candidate envelope. The selected recommendation is therefore
+
+
+Here  denotes the final feasible candidate envelope for target job .
+
+
+The decision envelope is constructed from the multi-start solutions and local feasible candidates around the selected anchors. It records four quantities: parameter-envelope width, risk-envelope width, feasible-solution ratio and warning behavior. This envelope is empirical rather than a formal global-optimality certificate. Its role is to show whether local candidate variation around the selected decision produces stable and feasible recommendations.
+
+
+Figure 5 illustrates this procedure. SUCEP starts from historically grounded seeds, performs local constrained descent under the unified objective , projects the iterates back into the feasible process domain, forms a candidate envelope and then selects the final recommendation by the transparent score . The same workflow also produces the envelope metrics used later for stability analysis.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig5.png}
+\caption{Constrained equilibrium search and decision-envelope construction in SUCEP.}
+\label{fig:sucep-5}
+\end{figure}
+
+Figure 5 Constrained equilibrium search and decision-envelope construction in SUCEP.
+
+
+The decision envelope is constructed from multi-start solutions and local feasible candidates around the selected anchors. It records parameter-envelope width, risk-envelope width, feasible-solution ratio and warning behavior. This envelope is empirical rather than a formal global optimality certificate. Its role is to show whether local candidate variation around the selected decision leads to stable, feasible recommendations.
+
+
+Algorithm 2. SUCEP methodology for one target job.
+
+
+\subsection{4.6 Conservative Split-Conformal Decision Boundary}
+
+SUCEP uses conservative split-conformal calibration to report a retrospective decision boundary. The calibration layer is applied after the recommendation  has been produced; it does not modify the selected process-parameter setting. Its role is to quantify whether the risk deviation of a recommendation remains within a calibrated retrospective envelope.
+
+
+The production split uses separate training, calibration and final-test jobs. For calibration job , the nonconformity score is defined as the absolute difference between the surrogate risk of the recommended setting and that of the historical adopted setting:
+
+
+Let  denote the number of calibration jobs, and let  be the -th order statistic of the calibration nonconformity scores. For miscoverage level , the finite-sample split-conformal index is:
+
+
+and the finite-sample quantile is:
+
+
+In the present implementation, SUCEP reports a conservative envelope:
+
+
+Where  is the calibration set. This choice intentionally favors conservative decision-boundary reporting over interval tightness.
+
+
+For a final-test job , the reported risk interval is
+
+
+The recommendation is then accompanied by the calibrated boundary , the selected surrogate risk and the corresponding decision trace. The interval should be interpreted as a conservative retrospective envelope, not as a tight uncertainty interval or as measured thermal-profile validation.
+
+
+Figure 6 illustrates the conservative split-conformal calibration procedure. Calibration jobs are used to compute nonconformity scores and a finite-sample quantile. The conservative envelope is then applied to final-test recommendations to report a calibrated decision boundary. The calibration layer is separated from the energy model and the equilibrium solver, so it does not alter .
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig6.png}
+\caption{Conservative split-conformal decision-boundary calibration.}
+\label{fig:sucep-6}
+\end{figure}
+
+Figure 6 Conservative split-conformal decision-boundary calibration.
+
+
+The conformal result is interpreted under the held-out retrospective split and the usual exchangeability condition for split-conformal calibration. It does not guarantee coverage under cross-site shifts, different ovens, different solder pastes or process drift without recalibration. The numerical calibration values, empirical final-test coverage and interval-width statistics are reported in the Results section.
+
+
+Experimental Design
+
+
+This section describes the experimental protocol used to evaluate SUCEP. The experiments examine retrospective recommendation quality, physics-derived surrogate feasibility, calibration behavior, internal robustness and mechanism contribution. The protocol does not claim direct production improvement, measured thermal-profile accuracy or cross-site validation. This boundary is important because manufacturing AI systems may degrade under process drift, equipment changes or material variation (P. L. Donti \& Kolter, 2017).
+
+
+\subsection{5.1 Dataset and Preprocessing}
+
+The raw database consists of component-level SMT production records. Each row corresponds to a component-placement observation associated with a production job. The available fields include component coordinates, component-type identifiers, board/job identifiers and historical process-parameter information. Because the recommendation target is a job-level oven profile rather than a component-level label, the raw records were aggregated into job-level records before modeling. In the final experimental package, 1,773,079 component-level rows were aggregated into 374 job-level records.
+
+
+For each job, preprocessing produced task-level structural features, adopted process-parameter settings, parameter-template information and graph-conditioned relational descriptors. The task-level features included component count, unique pad count, unique component-type count, board geometry, layout area, component density and entropy-based diversity measures. The adopted process-parameter setting was represented as the eleven-dimensional vector , consisting of ten oven-zone temperatures and conveyor speed. Parameter-template information was retained for baseline construction, internal holdout design and interpretability analysis.
+
+
+Graph-conditioned relational descriptors were computed from component coordinates and component-type identifiers. As described in Section 4.2, the descriptor vector summarized spatial crowding, distance-decay thermal-coupling proxy, repeated-component relation, layout spread and layout dispersion. These descriptors expose compact relational structure to the recommendation model without assuming high-resolution component-interaction labels.
+
+
+The evaluation measured retrospective recommendation quality and physics-derived surrogate risk. It did not measure direct production improvement. The raw database did not provide synchronized board-level thermocouple curves for every job; therefore, thermal-profile prediction was not treated as the target task. Instead, all methods were evaluated under the same retrospective protocol using adopted process-parameter records, physics-derived surrogate response, process-window checks and calibration records. Table 5 summarizes the dataset and split settings.
+
+
+Table 5 Dataset and preprocessing summary.
+
+
+\subsection{5.2 Baselines}
+
+SUCEP was compared with seven conventional process-parameter recommendation baselines. These baselines cover common alternatives based on historical production reuse, feature-based prediction and structure-aware supervised learning. The comparison does not include prospective experimental optimization, design-of-experiments optimization or measured-profile simulation, because those settings require online trials, calibrated simulations or measured thermal responses that are not available in the retrospective database.
+
+
+The first group consists of production-memory baselines. ExpertMean returns the mean adopted process-parameter setting of the training jobs. TemplateNearest selects the nearest training job using structural features and product-family prior information, and then reuses its adopted setting. DistributionNearest selects the nearest historical job using log-scaled component count and entropy-based structural descriptors. These baselines test whether SUCEP improves over direct reuse of historical production memory.
+
+
+The second group consists of supervised prediction baselines. KNN uses five-neighbor distance-weighted regression. RandomForest uses a multi-output random-forest regressor with 180 trees. XGBoost uses multi-output gradient-boosted regression with histogram tree construction and GPU execution when available. StructureRF uses a random-forest model trained on structural descriptors such as component density, entropy, layout area and unique pad count. These baselines represent feature-to-parameter prediction methods that imitate historical adopted settings.
+
+
+All baselines used the same training jobs and final-test jobs as SUCEP. Feature standardization for supervised baselines was fitted only on the training split and then applied to the final-test split. All methods were evaluated with the same physics-derived surrogate response and process-window audit functions. Thus, differences in feasibility metrics come from the recommended process-parameter settings rather than from different evaluators. The baselines are summarized in Table 6.
+
+
+Table 6 Baselines used in the main retrospective benchmark.
+
+
+\subsection{5.3 Metrics}
+
+The primary feasibility metric is the physics-derived surrogate risk score . This score penalizes insufficient large-body peak temperature, excessive small-body peak temperature, excessive body-to-body temperature difference and TAL outside the screening interval. It is used consistently for SUCEP and all baselines. Throughout the paper, this metric is referred to as physics-derived surrogate risk, not as measured thermal risk.
+
+
+Hard process-limit violation measures whether a recommended setting crosses red-line process or device bounds. Let  denote a hard violation and  otherwise. The hard violation rate is:
+
+
+The empirical high-risk warning rate uses a threshold from the historical adopted-setting risk distribution:
+
+
+Where  is the empirical high-risk threshold computed from historical adopted settings.
+
+
+Retrospective adopted-parameter deviation measures how far a recommendation moves from the historical adopted setting for the same job. For predicted setting  and historical adopted setting , the temperature MAE and speed MAE are:
+
+
+The adopted-parameter deviation is:
+
+
+This metric is not the primary objective, because the adopted setting is historical evidence rather than guaranteed ground truth.
+
+
+Profile-law satisfaction measures whether the selected ten-zone profile satisfies the preheat--soak--peak in-oven law defined in Section 3. Decision-envelope width measures local stability under multi-start and local feasible candidate variation. Split-conformal coverage measures whether the final-test nonconformity score lies inside the conservative conformal boundary:
+
+
+Table 7 summarizes the evaluation metrics and their interpretation.
+
+
+Table 7 Evaluation metrics and interpretation.
+
+
+\subsection{5.4 Validation Settings}
+
+The validation protocol contains four groups of experiments. Figure 7 summarizes the complete validation workflow, including data aggregation, the main retrospective split, baseline comparison, split-conformal calibration, internal holdouts, perturbation robustness and mechanism ablations.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig7.png}
+\caption{Validation workflow for the SUCEP experimental design.}
+\label{fig:sucep-7}
+\end{figure}
+
+The first group is the main retrospective benchmark. The main split contains 299 training jobs, 26 calibration jobs and 49 final-test jobs. SUCEP is trained on the training jobs, the conservative split-conformal boundary is fitted on the calibration jobs, and all main benchmark results are reported on the final-test jobs. Each conventional baseline is trained or fitted only on the same training jobs and evaluated on the same final-test jobs. Because the available job-level dataset is limited, the calibration set is small; the conformal boundary is therefore interpreted as conservative rather than tight.
+
+
+The second group consists of internal domain-shift probes. The product-family holdout trains on 299 jobs and tests on 75 held-out product-family jobs. The template-cluster holdout trains on 352 jobs and tests on 22 jobs from one held-out parameter-template cluster. These probes test whether the learned decision workflow remains usable when test jobs are grouped by product-family or parameter-template structure. They are internal probes, not cross-site validation.
+
+
+The third group evaluates industrial perturbation robustness. Set-point perturbation tests robustness to temperature and conveyor-speed variation. Heat-transfer perturbation tests whether the physics-derived surrogate response remains acceptable when the surrogate heat-transfer base varies. These tests follow the stress-test principle that industrial models should be evaluated under plausible process perturbations, not only under a single clean split.
+
+
+The fourth group evaluates mechanism contribution. Objective-component ablation rescored generated candidates after removing the learned energy term, physics term, profile-law term, smoothness term or proximity term. Retrain-level ablation retrained SUCEP variants without graph descriptors, without the monotonic branch, without local smoothness loss or without descriptor perturbation loss. This two-level design separates the contribution of the final decision objective from the contribution of training mechanisms.
+
+
+Figure 7 Validation workflow for the SUCEP experimental design.
+
+
+Results
+
+
+This section reports the final-test evidence for SUCEP under the retrospective validation protocol defined in Section 5. The results are organized from the main benchmark to constraint satisfaction, structural sensitivity, mechanism ablation, calibration, robustness and decision-envelope analysis. The reported evidence concerns physics-derived surrogate risk, process-window feasibility and internal validation behavior. It does not claim measured thermal-profile accuracy, direct production improvement or cross-site validation.
+
+
+The main finding is that, on the final retrospective test split, SUCEP substantially reduced physics-derived surrogate risk relative to seven conventional baselines while maintaining zero hard process-limit violations. It also preserved complete preheat-soak-peak profile-law satisfaction, conservative split-conformal coverage and acceptable robustness under internal distribution-shift and perturbation probes.
+
+
+\subsection{6.1 Main Benchmark Results}
+
+SUCEP achieved the lowest physics-derived surrogate risk among all evaluated methods on the 49 final-test jobs. As summarized in Table 8 and Figure 8, the mean SUCEP risk was 30.19810.098, with a bootstrap 95\% confidence interval of [27.384,32.924]. The strongest conventional baseline was DistributionNearest, with a mean risk of 112.71827.472. The relative reduction against this strongest baseline was:
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig8_SUCEP_main_benchmark_comparison.pdf}
+\caption{Main benchmark comparison on the final retrospective test jobs.}
+\label{fig:sucep-8}
+\end{figure}
+
+Because all methods were evaluated on the same 49 final-test jobs, paired comparisons were used as the primary statistical evidence. Table 9 reports the paired risk reduction  for each final-test job. SUCEP achieved lower physics-derived surrogate risk than every baseline on all 49 paired jobs, with mean paired reductions ranging from 82.520 to 90.796. The paired Wilcoxon signed-rank tests were significant for all baselines.
+
+
+Mann-Whitney tests and Cliff's delta were retained as auxiliary distributional evidence. Cliff's delta was computed as
+
+
+As shown in Table 9, the Cliff's delta values were close to 1.0, indicating that SUCEP produced lower surrogate-risk values in almost all pairwise distributional comparisons. These tests support the retrospective benchmark result, but they should not be interpreted as independent deployment evidence. In summary, Table 8 establishes the overall benchmark ranking, while Table 9 confirms that the risk reduction is paired and job-consistent across the same final-test jobs.
+
+
+All evaluated methods had zero hard process-limit violations on the final-test set. This separates two claims. The conventional baselines can remain within broad hard process limits, whereas SUCEP further moves the recommendation toward a lower physics-derived surrogate-risk region within those limits. SUCEP was not designed to minimize adopted-parameter deviation; therefore, larger deviation from some historical adopted settings is expected and is interpreted as controlled decision adaptation rather than historical setting imitation.
+
+
+Table 8 Main retrospective benchmark on the final test jobs.
+
+
+Table 9 Paired final-test risk reduction against SUCEP
+
+
+Figure 8 Main benchmark comparison on the final retrospective test jobs.
+
+
+\subsection{6.2 Constraint Satisfaction and Energy Consistency}
+
+SUCEP satisfied the explicit process-profile constraints on every final-test recommendation. The hard process-limit violation rate was 0.0\%, the preheat-soak-peak profile-law satisfaction ratio was 1.000, and the mean profile-law penalty after final selection was 0.000. These results indicate that the selected recommendations respected the bounded in-oven decision domain defined in Section 3. In this formulation, preheat, soak and peak stages are controllable oven-temperature stages, whereas post-oven cooling is treated as natural cooling and is not included in the decision vector.
+
+
+The learned energy was also aligned with the physics-derived surrogate-risk ordering. Across the audited candidate set, the Spearman correlation between learned energy and surrogate risk was 0.783. The local energy-gradient audit showed a mean gradient norm of 0.215 and a maximum observed gradient norm of 0.942, suggesting that the learned energy surface was locally smooth around audited candidate settings. This does not mean that the learned energy replaces the physics-derived feasibility screen. Rather, it indicates that the learned energy provides an aligned decision potential over graph-conditioned relational descriptors and candidate process settings.
+
+
+Table 10 summarizes the constraint-field and energy-consistency audit. Figure 9 visualizes the same audit from three complementary views: constraint satisfaction, energy-risk alignment and local energy smoothness.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig9.png}
+\caption{Constraint satisfaction and energy-consistency audit.}
+\label{fig:sucep-9}
+\end{figure}
+
+Table 10 Constraint-field and energy-consistency audit.
+
+
+Figure 9 Constraint satisfaction and energy-consistency audit.
+
+
+\subsection{6.3 Mechanism and Objective Ablation}
+
+The ablation study separates two questions: how individual terms affect final candidate re-scoring, and how training mechanisms affect the learned decision model. Objective-component ablation was performed by re-scoring the same generated candidate envelope after removing one term from the constrained decision score. Retrain-level mechanism ablation retrained lightweight SUCEP variants after removing graph-conditioned relational descriptors, the partial monotonic branch, the local smoothness loss or the descriptor perturbation loss. This two-level design avoids conflating final candidate scoring with model training. It also avoids interpreting every component as a term that must monotonically reduce the physics-derived surrogate risk; some components are included to support compatibility, constraint consistency, stability or decision traceability.
+
+
+In the objective-component ablation, removing the physics-derived surrogate-risk term increased the selected mean risk from 30.198 to 32.027, confirming that this term directly contributes to lower-risk candidate selection. Removing the learned-energy term reduced the selected mean risk to 28.272 within the fixed candidate envelope. This does not imply that learned energy is unnecessary; rather, it shows that the learned energy is not a pure risk-minimization term. Its role is to balance graph-conditioned compatibility, historical evidence and feasibility constraints within the final decision objective. Therefore, the learned-energy branch should be interpreted as a decision-structuring component rather than as an independent surrogate-risk minimizer. Removing the profile-law or smoothness term did not change the selected candidates because the feasible candidate envelope already satisfied these constraints in the audited final-test cases. Removing the proximity term had only a negligible effect in this split. These objective-component results indicate that the final decision score combines risk reduction with conservative feasibility and traceability preferences, rather than optimizing a single scalar risk measure alone.
+
+
+The retrain-level ablation provides clearer evidence for the representation and energy-structure mechanisms. Compared with the retrained full reference model, removing graph-conditioned relational descriptors increased mean risk by 1.215, removing the partial monotonic branch increased mean risk by 2.767, and removing the local smoothness loss increased mean risk by 1.682. These results support the contribution of relation-summary descriptors, monotonic feasibility bias and local smoothness regularization to the learned model. Removing the descriptor perturbation loss reduced mean risk by 1.361 in the current split, so this term should not be interpreted as a direct risk-reduction component. Its supported role is descriptor sensitivity and stability regularization, consistent with the perturbation audit in Section 6.3. Accordingly, the descriptor perturbation loss is retained as a regularizer for bounded structural responsiveness, not as evidence of direct improvement in the mean surrogate-risk metric. Overall, the ablation results reveal a division of functions within the proposed intelligent decision system. The physics-derived surrogate-risk term is the principal driver of lower-risk candidate selection. The learned energy organizes candidate compatibility with the target structure and historical production evidence, whereas the monotonic, smoothness and descriptor-perturbation mechanisms regulate feasibility sensitivity and decision stability. Consequently, variants that minimize surrogate risk more aggressively are not necessarily superior complete decision systems: they may discard compatibility, traceability or stability criteria represented in the full objective. The ablation therefore supports the functional design of SUCEP, but it does not demonstrate that every component monotonically improves the mean surrogate-risk metric.
+
+
+Table 11 summarizes both ablation levels, and Figure 10 visualizes the corresponding mean-risk changes. The ablation results indicate that SUCEP is not a single-term risk minimizer; it is a constrained decision workflow in which learned compatibility, physics-derived feasibility, structural representation and stability-oriented regularization contribute different forms of evidence.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig10.png}
+\caption{Objective-component and retrain-level ablation.}
+\label{fig:sucep-10}
+\end{figure}
+
+Table 11 Objective-component and retrain-level ablation summary.
+
+
+Figure 10 Objective-component and retrain-level ablation.
+
+
+\subsection{6.4 Descriptor-Level Perturbation and Structural Sensitivity}
+
+SUCEP uses descriptor-level perturbation to audit whether the learned energy responds to graph-conditioned relational descriptors in a bounded and interpretable manner. In this audit, one group of relation-summary descriptors was removed at a time, and the absolute shift in learned energy was recorded. The analysis is performed at the descriptor level; it does not claim component-edge causality, component-level attention or a high-resolution relational mechanism.
+
+
+The mean absolute energy shift remained small and comparable across descriptor groups. Removing the spatial-crowding descriptor produced a mean absolute shift of 0.143, removing the thermal-coupling proxy produced 0.135, removing the same-identifier descriptor produced 0.122, and removing the radius-context descriptors produced 0.128. These values indicate that relation-derived descriptors contributed to the learned energy surface, but no single descriptor group dominated the decision potential.
+
+
+Table 12 summarizes the descriptor-level perturbation audit, and Figure 11 visualizes the corresponding energy-shift distributions. The result supports the intended role of graph-conditioned relational descriptors as compact structural context for energy scoring, rather than as a claim of edge-level graph causal explanation.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig11.png}
+\caption{Descriptor-level perturbation audit.}
+\label{fig:sucep-11}
+\end{figure}
+
+Table 12 Descriptor-level structural perturbation audit.
+
+
+Figure 11 Descriptor-level perturbation audit.
+
+
+\subsection{6.5 Conservative Calibration and Warning Behavior}
+
+SUCEP used a separate calibration split to estimate a conservative retrospective decision boundary. The reported run used 26 calibration jobs and 49 final-test jobs. With miscoverage level (), the finite-sample split-conformal quantile was (). The final conservative envelope was
+
+
+The empirical coverage on the 49 final-test jobs was 1.000. Coverage was computed as the fraction of final-test nonconformity scores not exceeding the conservative envelope:
+
+
+Where  denotes the final-test set and  is the final-test nonconformity score defined consistently with Section 4.6. The mean interval width was 327.587, which reflects the deliberately conservative construction of the boundary. This interval should therefore be interpreted as a safety-oriented retrospective decision envelope, not as a tight uncertainty interval.
+
+
+Table 13 summarizes the conservative calibration result, and Figure 12 visualizes the calibration behavior. The empirical coverage exceeded the nominal 90\% target, but this was achieved with a wide conservative interval. This trade-off is consistent with the intended role of SUCEP as an engineering decision-support tool under incomplete production evidence, where avoiding under-coverage is prioritized over producing narrow intervals.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig12.png}
+\caption{Conservative split-conformal calibration and boundary behavior.}
+\label{fig:sucep-12}
+\end{figure}
+
+The high-risk warning rate for SUCEP was 0.0\textbackslash{}\% on the final-test jobs, meaning that none of the selected recommendations exceeded the empirical high-risk threshold computed from historical adopted-setting risks. This warning result should be interpreted together with the physics-derived surrogate-risk reduction reported in Section 6.1 and the zero hard-limit violation reported in Section 6.2.
+
+
+Because the calibration subset contains only 26 jobs, a repeated calibration-split sensitivity audit was also conducted. The audit repeatedly resampled calibration residuals under different calibration ratios and evaluated the resulting coverage and interval width on held-out calibration records. This sensitivity audit does not replace the primary train--calibration--final-test protocol; it only examines whether the conservative boundary is an artifact of one small calibration subset. Across the tested calibration ratios, median coverage remained 1.000, while median interval width gradually decreased as the calibration ratio increased. The detailed sensitivity results are reported in the supplementary material.
+
+
+Table 13 Conservative split-conformal calibration summary.
+
+
+Figure 12 Conservative split-conformal calibration and boundary behavior
+
+
+\subsection{6.6 Internal Domain-Shift and Perturbation Robustness}
+
+SUCEP was further evaluated under internal domain-shift probes and process perturbation audits. These tests examine whether the retrospective decision workflow remains feasible under structured internal shifts and surrogate perturbations. They are not cross-site, cross-oven or cross-material deployment validation.
+
+
+In the product-family holdout setting, SUCEP was trained on 299 jobs and evaluated on 75 held-out product-family jobs. The mean physics-derived surrogate risk was 33.136, and the hard process-limit violation rate remained 0.0\%. In the template-cluster holdout setting, the model was trained on 352 jobs and evaluated on 22 jobs from a held-out parameter-template cluster. The mean risk was 29.425, again with 0.0\% hard process-limit violations. These results indicate that the decision workflow remained usable under the two internal grouping shifts available in the database.
+
+
+SUCEP also remained feasible under industrial perturbation audits. Under the maximum set-point noise condition reported in the robustness summary, the mean risk was 27.210 and the hard violation rate remained 0.0\%. Under the maximum heat-transfer coefficient perturbation condition, the mean risk increased to 50.183, while the hard violation rate also remained 0.0\%. This result shows a useful separation between surrogate-risk sensitivity and hard feasibility: perturbations can change the physics-derived surrogate response, but the feasibility layer still prevents selected settings from crossing hard process limits.
+
+
+Table 14 summarizes the robustness results, and Figure 13 visualizes the internal holdout and perturbation trends. The findings support the use of SUCEP as a retrospective decision-support method under the internal shifts tested here, but they should not be interpreted as external factory generalization or retrospective evaluation evidence.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig13.png}
+\caption{Internal domain-shift and perturbation robustness.}
+\label{fig:sucep-13}
+\end{figure}
+
+Table 14. Internal domain-shift and perturbation robustness summary.
+
+
+Figure 13 Internal domain-shift and perturbation robustness.
+
+
+\subsection{6.7 Decision-Envelope Case Study}
+
+A representative decision-envelope case study was used to illustrate how SUCEP selects a final process-parameter setting from neighboring feasible candidates. To protect industrial confidentiality, the original production identifier is anonymized as final-test job J-01. For this job, the selected candidate had the lowest constrained decision score, , with a physics-derived surrogate risk of 62.503. All top-five candidates satisfied the preheat-soak-peak profile law and had zero profile-law penalty. Their learned energy values were also very close, ranging from 11.998 to 11.999, indicating that the final distinction mainly came from the constrained decision score, surrogate risk, conveyor speed and peak-zone settings.
+
+
+The selected setting used , peak-zone settings , , , and conveyor speed . Candidate 2 had the same conveyor speed and a slightly higher surrogate risk, whereas Candidates 4 and 5 used higher conveyor speed and higher peak-zone settings, leading to larger constrained decision scores. This example shows why SUCEP reports a decision envelope rather than only a point recommendation: the selected setting can be compared with nearby feasible alternatives through the same decision objective.
+
+
+Table 15 summarizes the top feasible candidates in the decision envelope. The case study is illustrative and should not be interpreted as a separate production validation trial.
+
+
+Table 15 Top feasible decision-envelope candidates for anonymized final-test job J-01
+
+
+Discussion
+
+
+The results support a bounded interpretation of SUCEP as a retrospective industrial decision-support method for SMT reflow process-parameter recommendation under incomplete production data. The strongest evidence is not that SUCEP reproduces historical settings more closely, but that it selects feasible process-parameter settings with substantially lower physics-derived surrogate risk while preserving hard process-limit feasibility, preheat-soak-peak profile-law consistency and conservative decision-boundary coverage.
+
+
+\subsection{7.1 Implications of Constrained Energy Decision Support}
+
+The principal contribution of SUCEP is an auditable intelligent decision architecture for reusing incomplete industrial production evidence. Historical process settings provide discrete case evidence, the learned energy characterizes conditional compatibility, and the physics-derived constraint field screens candidate feasibility. This functional separation is important because an historically adopted setting is neither an unquestioned optimal label nor a sufficient indicator of thermal feasibility.
+
+
+This design also explains the ablation results. The learned energy is not a pure risk-minimization term. Its role is to shape a graph-conditioned compatibility landscape that remains traceable to production memory. The physics-derived surrogate-risk term directly pulls the selected candidate toward lower-risk regions, while the profile-law, smoothness and proximity terms keep the decision feasible and auditable. Thus, SUCEP should be interpreted as a constrained decision workflow rather than as a standalone energy predictor or a black-box optimizer.
+
+
+The conservative split-conformal boundary further supports this decision-support interpretation. The empirical coverage reached 1.000 on the final-test split, but the interval was wide by design. This result should not be read as tight uncertainty quantification. It indicates that, under the retrospective split and the adopted nonconformity definition, SUCEP can report a safety-oriented decision boundary around its recommendations.
+
+
+\subsection{7.2 Role and Boundary of Graph-conditioned relational descriptors}
+
+Graph-conditioned relational descriptors provide compact structural context for the energy model. They summarize layout spread, local spatial crowding, distance-decay thermal-coupling proxy and repeated component-type relations. These descriptors help SUCEP condition recommendations on PCB layout characteristics that may not be captured by ordinary job-level tabular features alone.
+
+
+The retrain-level ablation and descriptor-level perturbation audit support their contribution. Removing graph-conditioned relational descriptors increased retrained surrogate risk, and masking descriptor groups produced bounded but detectable energy shifts. These results indicate that the descriptors affected the learned decision landscape. At the same time, the comparable shift magnitudes across descriptor groups suggest that no single descriptor family dominated the energy surface.
+
+
+This contribution should be interpreted carefully. The present model is not a component-level graph neural network and does not perform message passing over component nodes. It also does not claim edge-level descriptor-level perturbation audit or component-level attention. A future component-level graph encoder would be justified only if the production database contains sufficiently reliable component-interaction information, measured thermal responses or larger cross-product-family samples, and only if it improves recommendation quality or robustness under the same retrospective decision-support boundary.
+
+
+\subsection{7.3 Evidence Boundary and Future Validation Layers}
+
+The present evidence boundary is deliberately limited. The study does not include thermocouple-measured board curves for every evaluated job, solder-joint metallurgical inspection validation, prospective production trials or cross-site validation. Product-family and template-cluster holdouts are useful internal probes, but they are not substitutes for validation across factories, ovens, solder pastes, operators or production periods. Likewise, the heat-transfer perturbation test examines surrogate sensitivity; it does not prove measured thermal accuracy.
+
+
+Within this boundary, the contribution remains practically meaningful. Many industrial databases contain historical process decisions and partial structural descriptors before they contain synchronized sensor curves or complete quality labels. SUCEP provides a reproducible way to use such data for constrained recommendation while preserving traceability, feasibility screening, conservative calibration and robustness auditing.
+
+
+Future work should proceed in four layers. First, physical validation should connect the surrogate-risk field with measured board-level thermal curves and solder-joint inspection outcomes. Second, representation learning can be upgraded to component-level graph encoders when data support such modeling. Third, prospective operator-in-the-loop studies should test whether SUCEP improves real engineering decision workflows. Fourth, cross-site and cross-process validation should evaluate recalibration needs under different ovens, solder pastes, product families and process drift. These steps would move SUCEP from retrospective decision support toward measured and deployable industrial process intelligence.
+
+
+\section*{Conclusion}
+
+This study developed SUCEP, an auditable graph-conditioned energy-based decision system for SMT reflow process-parameter recommendation under incomplete production data. SUCEP integrates graph-conditioned relational descriptors, historical-case evidence, learned compatibility scoring, physics-derived feasibility constraints and conservative split-conformal calibration within one decision workflow.
+
+
+On 49 final retrospective test jobs, SUCEP achieved a mean physics-derived surrogate risk of 30.198, compared with 112.718 for the strongest conventional baseline, while maintaining zero hard process-limit violations and complete preheat-soak-peak profile-law satisfaction. Internal product-family and parameter-template holdouts, together with set-point and heat-transfer perturbation audits, supported the consistency of the system within the available production database. The ablation results further showed that physics-derived risk primarily drives risk reduction, whereas learned energy and structural regularizers contribute compatibility, traceability and stability rather than monotonically minimizing the surrogate-risk metric.
+
+
+The results support SUCEP as a retrospective industrial intelligent decision system, not as a thermocouple-calibrated thermal simulator or autonomous production controller. Future validation should connect the recommendations to measured board-level thermal curves, solder-joint inspection outcomes, operator-in-the-loop production trials and cross-factory process environments.
+
+
+\section*{Data Availability}
+
+The raw production data contain proprietary manufacturing information and cannot be publicly released. An anonymized data schema, derived result tables and synthetic demonstration data will be provided to support reproducibility.
+
+
+\section*{Code Availability}
+
+The SUCEP implementation code will be made available upon publication or reasonable request, after removing proprietary file paths, internal identifiers and confidential production-specific fields.
+
+
+\section*{Declaration of Competing Interest}
+
+The authors declare no competing financial interests or personal relationships that could have influenced this work.
+
+
+Funding
+
+
+This work was supported by the National Natural Science Foundation of China [Grant No. 52275507]; the Sichuan Provincial Science and Technology Program [Grant No. 2026YFHZ0277]; and the Natural Science Foundation Project of CAPU [Grant No. ZZH0623059].
+
+
+Author Contribution
+
+
+Xin Su: Conceptualization, methodology, software, formal analysis, data curation, visualization, writing – original draft, writing – review and editing.
+
+
+Yichen Liu: Investigation, data curation, validation, writing – review and editing.
+
+
+\section*{Acknowledgements}
+
+The authors thank the engineers and technical staff who provided SMT reflow domain knowledge and supported the retrospective production-data analysis under confidentiality constraints.
+
+
+\section*{References}
+
+A. N. Angelopoulos, R. F. B., \& Bates, S. (2024). Theoretical foundations of conformal prediction.
+
+
+Aamodt, A., \& Plaza, E. (1994). Case-based reasoning: Foundational issues, methodological variations, and system approaches. AI Communications, 7(1), 39–59. https://doi.org/10.3233/AIC-1994-7104
+
+
+Amos, B., \& Kolter, J. Z. (2017, July 17). OptNet: Differentiable optimization as a layer in neural networks. https://proceedings.mlr.press/v70/amos17a.html
+
+
+Angelopoulos, A. N., \& Bates, S. (2021). A gentle introduction to conformal prediction and distribution-free uncertainty quantification. https://doi.org/10.1561/2200000101
+
+
+Asef, P., \& Vagg, C. (2025). A physics-informed bayesian optimization method for rapid development of electrical machines.
+
+
+Burger, C. (2025). Distribution-free process monitoring with conformal prediction,.
+
+
+Chethan, G. (2026). Beyond vector similarity: A structural analysis of graph-augmented retrieval for industrial knowledge graphs.
+
+
+D. Hoang, M. P. C., D. Gorsich, \& Imani, F. (2025). Knowledge graph fusion with large language models for accurate, explainable manufacturing process planning.
+
+
+D. Patel, R. S., \& Guo, Y. B. (2025). Computational, data-driven, and physics-informed machine learning approaches for microstructure modeling in metal additive manufacturing.
+
+
+Duan, C., \& Wu, D. (2026). Predicting stress-strain behaviors of additively manufactured materials via loss-based and activation-based physics-informed machine learning.
+
+
+F. K. Gustafsson, G. B., M. Danelljan, \& Schon, T. B. (2019). Energy-based models for deep probabilistic regression,.
+
+
+IPC/JEDEC. (2014). J-STD-020E: Moisture/reflow sensitivity classification for nonhermetic surface mount devices, 2014.
+
+
+Ju, W. \& Others. (2024). A survey of graph neural networks in real world: Imbalance, noise, privacy and OOD challenges.
+
+
+K. Shukla, N. T., M. Xu, \& Karniadakis, G. E. (2022). Scalable algorithms for physics-informed neural and graph networks,.
+
+
+Karniadakis, G. E., Kevrekidis, I. G., Lu, L., Perdikaris, P., Wang, S., \& Yang, L. (2021). Physics-informed machine learning. Nature Reviews Physics, 3(6), 422–440. https://doi.org/10.1038/s42254-021-00314-5
+
+
+M. Gao, S. E., J. M. Perathoner, A. L. Bonin, \& Klesse, G. (2026). Robust and reliable AI for predictive quality in semiconductor materials manufacturing with MLOps and uncertainty quantification.
+
+
+P. L. Donti, B. A., \& Kolter, J. Z. (2017). Task-based end-to-end model learning in stochastic optimization. Proceedings of NeurIPS.
+
+
+PIEK. (2017, May 4). IPC-7530A guidelines for temperature profiling for mass... https://piektraining.com/en/ipc-7530a-guidelines-temperature-profiling-mass-soldering-processes-reflow-wave/
+
+
+R. Sharma, M. R., \& Guo, Y. B. (2024). Physics-informed machine learning for smart additive manufacturing.
+
+
+S. Basterrech, D. A., S. Shan, \& Mohanty, S. (2025). Physics-informed mixture models and surrogate models for precision additive manufacturing.
+
+
+S. Rajasekaran, S. F. R., E. T. Bekar, K. Gandhi, \& Rajashekarappa, M. (2026). Machine learning-based analysis of critical process parameters influencing product quality defects: A real-world case study in manufacturing.
+
+
+Wang, F. \& Others. (2024). Uncertainty in graph neural networks: A survey,.
+
+
+Y. Hahn, H. T., R. Maack, G. Buchholz, M. Purrio, M. Angerhausen, \& Meisen, T. (2023). Towards a deep learning-based online quality prediction system for welding processes,.
+
+
+Y. LeCun, M. R., S. Chopra, R. Hadsell, \& Huang, F. J. (2006). A tutorial on energy-based learning,. In Predicting structured data.
+
+
+Kipf, T. N., \& Welling, M. (2017). Semi-supervised classification with graph convolutional networks. Proceedings of the International Conference on Learning Representations (ICLR).
+
+
+Zhong, R. Y., Xu, X., Klotz, E., \& Newman, S. T. (2017). Intelligent manufacturing in the context of Industry 4.0: A review. Engineering, 3(5), 616–630.
+
+
+Raissi, M., Perdikaris, P., \& Karniadakis, G. E. (2019). Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations. Journal of Computational Physics, 378, 686–707.
+
+
+Du, Y., \& Mordatch, I. (2019). Implicit generation and modeling with energy-based models. Advances in Neural Information Processing Systems (NeurIPS), 32.
+
+
+Barber, R. F., Candès, E. J., Ramdas, A., \& Tibshirani, R. J. (2021). Predictive inference with the jackknife+. The Annals of Statistics, 49(1), 486–507.
+
+\end{document}

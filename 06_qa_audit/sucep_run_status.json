@@ -1,0 +1,15 @@
+﻿{
+  "package": "[LOCAL_PATH_REMOVED]",
+  "db_path": "[LOCAL_PATH_REMOVED]",
+  "python": "3.9.21 (main, Dec 11 2024, 16:35:24) [MSC v.1929 64 bit (AMD64)]",
+  "torch": "2.4.0+cu121",
+  "cuda": true,
+  "device": "NVIDIA GeForce RTX 4060 Ti",
+  "job_count": 374,
+  "test_jobs": 75,
+  "calibration_jobs": 26,
+  "final_test_jobs": 49,
+  "sucep_risk_mean": 30.198096996096613,
+  "sucep_hard_violation_rate": 0.0,
+  "created_at": "2026-06-14 09:33:08"
+}

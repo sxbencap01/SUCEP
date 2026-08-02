@@ -1,0 +1,2 @@
+﻿"package","db_path","python","torch","cuda","device","job_count","test_jobs","calibration_jobs","final_test_jobs","sucep_risk_mean","sucep_hard_violation_rate","created_at"
+"[LOCAL_PACKAGE_PATH_REMOVED]","[CONFIDENTIAL_DATABASE_NOT_RELEASED]","3.9.21 (main, Dec 11 2024, 16:35:24) [MSC v.1929 64 bit (AMD64)]","2.4.0+cu121","True","NVIDIA GeForce RTX 4060 Ti","374","75","26","49","30.198096996096613","0.0","2026-06-14 09:33:08"

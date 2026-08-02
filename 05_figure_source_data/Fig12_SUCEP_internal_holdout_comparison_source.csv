@@ -1,0 +1,10 @@
+setting,risk_score_mean,hard_process_violation_rate
+"Main
+final-test
+split",30.198096996096613,0.0
+"Product-
+family
+holdout",33.13553816510245,0.0
+"Template-
+cluster
+holdout",29.424637487442894,0.0

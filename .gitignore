@@ -1,0 +1,24 @@
+# Proprietary or local data
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.feather
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local run logs and checkpoints
+*.log
+*.pt
+*.pth
+*.ckpt

@@ -1,0 +1,4 @@
+method,risk_score_mean,best_baseline_method,relative_reduction_percent
+"Strongest conventional
+baseline",112.71760397922698,DistributionNearest,73.20906767884998
+SUCEP,30.198096996096613,DistributionNearest,73.20906767884998

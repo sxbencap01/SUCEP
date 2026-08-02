@@ -1,0 +1,2 @@
+﻿"setting","status","train_jobs","test_jobs","epochs","heldout_group","method","temp_mae","speed_mae","real_curve_deviation","physical_violation_rate","hard_process_violation_rate","calibrated_high_risk_warning_rate","risk_score_mean","delta_t_mean","failed_rate"
+"template_cluster_holdout","evaluated","352","22","80","GROUP_07","SUCEP","10.841176305564636","15.870615970304051","14.015299499625446","0.0","0.0","0.0","29.424637487442894","31.20198041525037","0.0"

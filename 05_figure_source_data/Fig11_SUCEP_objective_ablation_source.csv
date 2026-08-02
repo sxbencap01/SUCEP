@@ -1,0 +1,12 @@
+variant,purpose,selected_jobs,mean_selected_score,mean_risk,mean_energy,mean_profile_law_score,profile_law_satisfied_ratio,risk_increase_vs_full,display_label,display_order
+SUCEP-no-physics,Remove physics-derived surrogate-risk term,49,9.903857337758078,32.02701939312816,9.84119124315223,0.0,1.0,1.828922397031537,"No physics-derived
+risk",0
+Full SUCEP,Complete constrained energy objective,49,10.414813976644014,30.19809699609662,9.844090627164256,0.0,1.0,0.0,Full SUCEP,1
+SUCEP-no-profile-law,Remove explicit preheat-soak-peak law penalty,49,10.414813976644016,30.19809699609662,9.844090627164256,0.0,1.0,0.0,"No profile-law
+term",2
+SUCEP-no-smoothness,Remove local smoothness term,49,10.414801965348552,30.19809699609662,9.844090627164256,0.0,1.0,0.0,"No smoothness
+term",3
+SUCEP-no-proximity,Remove proximity to probabilistic case mixture,49,10.347196673126245,30.192400919476523,9.84397805466944,0.0,1.0,-0.0056960766200973,"No proximity
+term",4
+SUCEP-no-energy,Remove learned energy from final equilibrium scoring,49,0.5389166733329642,28.271707374861396,10.049409525735038,0.0,1.0,-1.9263896212352272,"No learned
+energy",5

@@ -1,0 +1,5 @@
+calibration_ratio,repeats,median_q,q_iqr_low,q_iqr_high,median_coverage,coverage_iqr_low,coverage_iqr_high,median_interval_width,width_iqr_low,width_iqr_high,median_calibration_jobs,median_evaluation_jobs
+0.25,200,139.348,111.084,167.372,1.000,1.000,1.000,278.696,222.168,334.743,6,20
+0.30,200,137.243,117.563,156.977,1.000,1.000,1.000,274.486,235.126,313.954,8,18
+0.40,200,133.989,115.324,152.773,1.000,1.000,1.000,267.978,230.647,305.547,10,16
+0.50,200,129.273,114.976,148.383,1.000,1.000,1.000,258.546,229.951,296.766,13,13

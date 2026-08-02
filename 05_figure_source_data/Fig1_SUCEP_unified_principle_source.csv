@@ -1,0 +1,6 @@
+node,x_position,principle
+PCB graph $G_x$,0.08,SUCEP
+Representation $z_x=\Phi_\theta(G_x)$,0.28,SUCEP
+"Energy landscape $E_\theta(G_x,r)$",0.5,SUCEP
+Equilibrium $r^*$,0.7,SUCEP
+Calibrated boundary $\Gamma_\alpha$,0.88,SUCEP
